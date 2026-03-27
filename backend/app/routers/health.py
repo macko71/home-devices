@@ -6,7 +6,10 @@ from app.services import device_registry
 
 router = APIRouter()
 
-_VERSION_CANDIDATES = [Path("/app/VERSION"), Path(__file__).parents[4] / "VERSION"]
+_VERSION_CANDIDATES = [
+    Path("/app/VERSION"),
+    Path(__file__).parents[3] / "VERSION",  # dev: backend/app/routers/ → project root
+]
 _VERSION = next(
     (p.read_text().strip() for p in _VERSION_CANDIDATES if p.exists()), "0.0.0"
 )
