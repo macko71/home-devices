@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     unifi_user: str = ""
     unifi_pass: str = ""
 
+    # TRADFRI — optional fallback security code (app settings take priority)
+    tradfri_security_code: str = ""
+
     # Sonos poll interval (seconds)
     sonos_poll_interval: int = 15
     # Tasmota poll interval
