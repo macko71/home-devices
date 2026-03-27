@@ -29,6 +29,24 @@ async def update(device: DeviceState) -> bool:
         return changed
 
 
+async def patch(device_id: str, name: str | None = None,
+                room: str | None = None) -> DeviceState | None:
+    """Apply user-editable fields to an existing device and publish the change."""
+    async with _lock:
+        device = _registry.get(device_id)
+        if not device:
+            return None
+        updates = {}
+        if name is not None:
+            updates["name"] = name
+        if room is not None:
+            updates["room"] = room or None   # empty string → None
+        updated = device.model_copy(update=updates)
+        _registry[device_id] = updated
+        await _publish(updated)
+        return updated
+
+
 async def mark_offline(device_id: str) -> None:
     async with _lock:
         device = _registry.get(device_id)
@@ -60,9 +78,22 @@ def unsubscribe(q: asyncio.Queue) -> None:
 
 
 def seed(devices: list[DeviceState]) -> None:
-    """Seed known devices synchronously at startup (before event loop issues matter)."""
     for device in devices:
         _registry[device.id] = device
+
+
+def apply_db_meta(meta_map: dict[str, dict]) -> None:
+    """Overlay persisted name/room from DB onto seeded devices."""
+    for device_id, meta in meta_map.items():
+        device = _registry.get(device_id)
+        if device:
+            updates = {}
+            if meta.get("name"):
+                updates["name"] = meta["name"]
+            if meta.get("room"):
+                updates["room"] = meta["room"]
+            if updates:
+                _registry[device_id] = device.model_copy(update=updates)
 
 
 async def _publish(device: DeviceState) -> None:
@@ -81,5 +112,7 @@ def _has_changed(old: DeviceState, new: DeviceState) -> bool:
         old.online_status != new.online_status
         or old.ip != new.ip
         or old.hostname != new.hostname
+        or old.name != new.name
+        or old.room != new.room
         or old.metadata != new.metadata
     )

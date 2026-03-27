@@ -7,21 +7,104 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header>
-    <h1>Home Devices</h1>
-    <div class="header-meta">
-      <span id="connection-status" class="badge badge--unknown">Connecting…</span>
-      <span id="device-counts" class="device-counts"></span>
+
+<header>
+  <h1>Home Devices <span id="app-version" style="font-size:.6rem;font-weight:400;opacity:.45;letter-spacing:.02em;vertical-align:middle"></span></h1>
+  <div class="header-meta">
+    <span id="connection-status" class="badge badge--unknown">Connecting…</span>
+    <span id="health-bar" class="health-bar"></span>
+    <label class="toggle-label">
+      <input type="checkbox" id="group-by-room"> Group by room
+    </label>
+    <button class="btn" onclick="openTopology()" style="font-size:.75rem;padding:4px 10px">🗺 Network</button>
+    <button class="btn icon-btn" onclick="openSettings()" title="Settings" aria-label="Settings">⚙</button>
+  </div>
+</header>
+
+<!-- Settings panel -->
+<div id="settings-panel" class="settings-panel" aria-hidden="true">
+  <div class="settings-header">
+    <span>Settings</span>
+    <button class="drawer-close-btn" onclick="closeSettings()">✕</button>
+  </div>
+  <div class="settings-body">
+
+    <div class="settings-section">
+      <div class="settings-section-title">Appearance</div>
+      <div class="settings-row">
+        <span class="settings-label">Theme</span>
+        <div class="theme-toggle">
+          <button id="theme-dark-btn"  class="theme-btn active" onclick="setTheme('dark')">Dark</button>
+          <button id="theme-light-btn" class="theme-btn"        onclick="setTheme('light')">Light</button>
+        </div>
+      </div>
     </div>
-  </header>
 
-  <main>
-    <div id="device-grid" class="device-grid"></div>
-    <p id="empty-state" class="empty-state" style="display:none">
-      Discovering devices on your network…
-    </p>
-  </main>
+    <div class="settings-section">
+      <div class="settings-section-title">Credentials</div>
+      <p class="settings-hint">Stored securely on the server. Used to pre-fill pairing dialogs.</p>
 
-  <script src="/app.js"></script>
+      <div class="settings-field">
+        <label class="settings-label">TRADFRI Security Code</label>
+        <div class="settings-input-row">
+          <input id="setting-tradfri-code" type="password" class="settings-input"
+                 placeholder="16-character code from gateway label" maxlength="32"
+                 autocomplete="off">
+          <button class="btn icon-btn" onclick="toggleVisible('setting-tradfri-code')" title="Show/hide">👁</button>
+        </div>
+        <div class="settings-actions">
+          <button class="btn btn--primary" onclick="saveSetting('tradfri_security_code','setting-tradfri-code')">Save</button>
+          <span id="setting-tradfri-code-status" class="settings-status"></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div id="settings-overlay" class="drawer-overlay" onclick="closeSettings()"></div>
+
+<!-- Network topology panel -->
+<div id="topology-panel" class="topology-panel">
+  <div class="topology-header">
+    <span>Network Map</span>
+    <button class="drawer-close-btn" onclick="closeTopology()">✕</button>
+  </div>
+  <div id="topology-body" class="topology-body"></div>
+</div>
+
+<main>
+  <div id="device-grid" class="device-grid"></div>
+  <p id="empty-state" class="empty-state" style="display:none">
+    Discovering devices on your network…
+  </p>
+</main>
+
+<!-- Device detail drawer -->
+<div id="drawer-overlay" class="drawer-overlay" onclick="closeDrawer()"></div>
+<aside id="device-drawer" class="device-drawer" aria-hidden="true">
+  <div class="drawer-header">
+    <div class="drawer-icon-title">
+      <div id="drawer-icon" class="device-icon"></div>
+      <div class="drawer-title-block">
+        <input id="drawer-name-input" class="drawer-name-input" type="text" placeholder="Device name">
+        <input id="drawer-room-input" class="drawer-room-input" type="text" placeholder="Room (optional)"
+               list="room-suggestions">
+        <datalist id="room-suggestions"></datalist>
+      </div>
+    </div>
+    <button class="drawer-close-btn" onclick="closeDrawer()" aria-label="Close">✕</button>
+  </div>
+
+  <div id="drawer-body" class="drawer-body">
+    <!-- Populated by JS -->
+  </div>
+
+  <div class="drawer-footer">
+    <textarea id="drawer-notes" class="drawer-notes" placeholder="Notes…" rows="2"></textarea>
+    <button id="drawer-save" class="btn btn--primary" onclick="saveDrawer()">Save</button>
+  </div>
+</aside>
+
+<script src="/app.js"></script>
 </body>
 </html>

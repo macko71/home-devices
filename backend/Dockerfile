@@ -5,6 +5,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     iputils-ping \
     iproute2 \
     curl \
+    libcoap3-bin \
+    && ln -s /usr/bin/coap-client-openssl /usr/bin/coap-client \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -14,6 +16,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend/app/ ./app/
 COPY frontend/ ./frontend/
+COPY VERSION ./
 
 EXPOSE 8080
 

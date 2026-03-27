@@ -3,7 +3,6 @@ import os
 from pathlib import Path
 from pydantic_settings import BaseSettings
 
-# Walk up from this file to find the .env at project root
 _HERE = Path(__file__).resolve()
 _ENV_FILE = next(
     (p / ".env" for p in [_HERE.parent, _HERE.parent.parent, _HERE.parent.parent.parent]
@@ -22,8 +21,22 @@ class Settings(BaseSettings):
     discovery_interval_seconds: int = 30
     ping_sweep_interval_seconds: int = 60
 
-    # Raw JSON string; mapped from KNOWN_DEVICES env var
     known_devices: str = "[]"
+
+    # UniFi
+    unifi_host: str = "192.168.2.1"
+    unifi_port: int = 443
+    unifi_api_key: str = ""
+    # Legacy username/password auth (not needed when api_key is set)
+    unifi_user: str = ""
+    unifi_pass: str = ""
+
+    # Sonos poll interval (seconds)
+    sonos_poll_interval: int = 15
+    # Tasmota poll interval
+    tasmota_poll_interval: int = 30
+    # UniFi poll interval
+    unifi_poll_interval: int = 30
 
     model_config = {"env_file": str(_ENV_FILE), "extra": "ignore",
                     "populate_by_name": True}
@@ -34,6 +47,10 @@ class Settings(BaseSettings):
             return json.loads(raw)
         except Exception:
             return []
+
+    @property
+    def unifi_configured(self) -> bool:
+        return bool(self.unifi_api_key or (self.unifi_user and self.unifi_pass))
 
 
 settings = Settings()

@@ -21,6 +21,9 @@ build/
 # Docker
 *.log
 
+# Runtime data (SQLite db, persisted state — lives only on NAS)
+data/
+
 # Editor
 .idea/
 .vscode/

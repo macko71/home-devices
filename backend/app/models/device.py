@@ -27,8 +27,6 @@ class OnlineStatus(str, Enum):
 
 
 class DeviceState(BaseModel):
-    # MAC address (normalized lowercase, colon-separated) is the canonical ID.
-    # Devices with no known MAC use IP as id with prefix "ip:"
     id: str
     ip: str
     mac: str | None = None
@@ -37,7 +35,7 @@ class DeviceState(BaseModel):
     device_type: DeviceType = DeviceType.UNKNOWN
     online_status: OnlineStatus = OnlineStatus.UNKNOWN
     last_seen: datetime | None = None
-    # Device-specific data: e.g. Sonos track, Tasmota power state
+    room: str | None = None
     metadata: dict = {}
 
     @staticmethod
