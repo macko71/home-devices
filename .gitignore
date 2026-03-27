@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment
+.env
+*.local
+
+# macOS
+.DS_Store
+
+# Docker
+*.log
+
+# Editor
+.idea/
+.vscode/
+*.swp

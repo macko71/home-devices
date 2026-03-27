@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(nmap --version)",
+      "Bash(arp -a)",
+      "Bash(brew list:*)",
+      "Bash(sort -t. -k4 -n)",
+      "Bash(go version:*)",
+      "Bash(docker --version)",
+      "Bash(docker-compose --version)",
+      "Bash(pip3 show:*)",
+      "Bash(pip3 list:*)",
+      "Read(//Users/olej/Development/Ingredientbot/**)",
+      "Bash(PYTHONPATH=backend .venv/bin/python -c \"\nfrom app.config import settings\nfrom app.models.device import DeviceState, DeviceType, OnlineStatus\nfrom app.services import device_registry\nfrom app.services.discovery import coordinator\nprint\\('All imports OK'\\)\nprint\\('Known devices in config:', len\\(settings.known_devices\\)\\)\nfor d in settings.known_devices:\n    print\\(f'  {d[\\\\\"name\\\\\"]} \\({d[\\\\\"ip\\\\\"]}\\)'\\)\n\")"
+    ]
+  }
+}

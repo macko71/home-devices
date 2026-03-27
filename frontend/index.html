@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Devices</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Home Devices</h1>
+    <div class="header-meta">
+      <span id="connection-status" class="badge badge--unknown">Connecting…</span>
+      <span id="device-counts" class="device-counts"></span>
+    </div>
+  </header>
+
+  <main>
+    <div id="device-grid" class="device-grid"></div>
+    <p id="empty-state" class="empty-state" style="display:none">
+      Discovering devices on your network…
+    </p>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

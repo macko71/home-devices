@@ -1,0 +1,14 @@
+# Development overrides for macOS
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+services:
+  homedevices:
+    network_mode: bridge       # host mode doesn't work on macOS Docker Desktop
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./backend/app:/app/app  # hot-reload: mount source over installed package
+      - ./frontend:/app/frontend
+      - ./data:/app/data
+    environment:
+      - LOG_LEVEL=debug
+      - DEV_MODE=true           # disables ARP/mDNS (not available in bridge), uses known hosts only
