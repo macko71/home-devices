@@ -194,8 +194,65 @@ async def get_topology() -> dict:
         if (d.get("uplink") or {}).get("uplink_mac", "") not in infra_by_mac
     ]
 
-    return {"roots": roots, "total_infrastructure": len(infra_list),
-            "total_clients": len(clients), "relay_count": len(relay_nodes)}
+    # Collect every MAC already placed in the topology
+    all_topology_macs: set[str] = (
+        {d.get("mac", "").lower() for d in infra_list} |
+        {c.get("mac", "").lower() for c in clients}
+    )
+
+    def _subnet24(ip: str) -> str:
+        """Return the /24 prefix of an IP, e.g. '192.168.2'."""
+        parts = ip.split(".")
+        return ".".join(parts[:3]) if len(parts) == 4 else ""
+
+    # Registry devices not seen by UniFi at all
+    unseen = [
+        dev for dev in _reg.get_all()
+        if dev.mac and dev.mac.lower() not in all_topology_macs
+    ]
+
+    # Attach locally-discovered clients to relay nodes by /24 subnet heuristic.
+    # AirPort in bridge mode: devices share the same /24 as the relay's IP.
+    # AirPort in NAT mode: devices are on a different subnet → fall through to unmanaged.
+    relay_subnets = {mac: _subnet24(node["ip"]) for mac, node in relay_nodes.items()}
+    unmanaged: list[dict] = []
+    for dev in unseen:
+        subnet = _subnet24(dev.ip)
+        matched = False
+        for rmac, rsub in relay_subnets.items():
+            if rsub and subnet == rsub and dev.ip != relay_nodes[rmac]["ip"]:
+                relay_nodes[rmac]["clients"].append({
+                    "mac": dev.mac or "",
+                    "ip": dev.ip,
+                    "hostname": dev.name,
+                    "device_type": dev.device_type,
+                    "room": dev.room,
+                    "vendor": dev.metadata.get("vendor"),
+                    "is_wired": False,
+                    "signal": None,
+                    "local_only": True,  # discovered locally, not via UniFi
+                })
+                relay_nodes[rmac]["client_count"] += 1
+                matched = True
+                break
+        if not matched:
+            unmanaged.append({
+                "mac": dev.mac or "",
+                "ip": dev.ip,
+                "hostname": dev.name,
+                "device_type": dev.device_type,
+                "room": dev.room,
+                "vendor": dev.metadata.get("vendor"),
+                "online_status": dev.online_status,
+            })
+
+    return {
+        "roots": roots,
+        "unmanaged": unmanaged,
+        "total_infrastructure": len(infra_list),
+        "total_clients": len(clients),
+        "relay_count": len(relay_nodes),
+    }
 
 
 async def fetch_clients() -> list[dict]:

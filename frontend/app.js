@@ -806,7 +806,29 @@ function renderTopologyTree(data) {
   }
   const relayNote = data.relay_count ? ` · ${data.relay_count} third-party AP${data.relay_count !== 1 ? 's' : ''}` : '';
   const stats = `<p style="font-size:.72rem;color:var(--text-muted);margin-bottom:12px">${data.total_infrastructure} infrastructure${relayNote} · ${data.total_clients} clients</p>`;
-  return stats + data.roots.map(n => renderTopoNode(n, 0)).join('');
+
+  let html = stats + data.roots.map(n => renderTopoNode(n, 0)).join('');
+
+  if (data.unmanaged && data.unmanaged.length) {
+    html += `<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+      <p style="font-size:.7rem;color:var(--text-muted);margin-bottom:6px">📍 Locally discovered · not visible via UniFi (${data.unmanaged.length})</p>`;
+    html += data.unmanaged.map(c => {
+      const typeIcon = (DEVICE_META[c.device_type] || DEVICE_META.UNKNOWN).icon;
+      const label = esc(c.hostname || c.ip);
+      const room = c.room ? `<span style="font-size:.65rem;color:var(--text-muted)">${esc(c.room)}</span>` : '';
+      const vendor = (!c.room && c.vendor) ? `<span style="font-size:.65rem;color:var(--text-muted)">${esc(c.vendor.split(' ')[0])}</span>` : '';
+      const status = c.online_status === 'offline' ? ' style="opacity:.45"' : '';
+      return `<div class="topo-client"${status}>
+        <span>${typeIcon}</span>
+        <span class="topo-client-name">${label}</span>
+        <span class="topo-ip">${esc(c.ip)}</span>
+        ${room}${vendor}
+      </div>`;
+    }).join('');
+    html += '</div>';
+  }
+
+  return html;
 }
 
 function renderTopoNode(node, depth) {
@@ -834,17 +856,18 @@ function renderTopoNode(node, depth) {
   // Render connected clients
   if (node.clients && node.clients.length) {
     html += node.clients.map(c => {
-      const connIcon = c.is_wired ? '🔌' : '📶';
+      const connIcon = c.local_only ? '📍' : (c.is_wired ? '🔌' : '📶');
       const signal = c.signal ? ` <span style="font-size:.65rem;color:var(--text-muted)">${c.signal}dBm</span>` : '';
       const typeIcon = (DEVICE_META[c.device_type] || DEVICE_META.UNKNOWN).icon;
       const label = esc(c.hostname || c.ip);
       const room = c.room ? `<span style="font-size:.65rem;color:var(--text-muted)">${esc(c.room)}</span>` : '';
       const vendor = (!c.room && c.vendor) ? `<span style="font-size:.65rem;color:var(--text-muted)">${esc(c.vendor.split(' ')[0])}</span>` : '';
+      const localBadge = c.local_only ? `<span style="font-size:.6rem;color:var(--text-muted);background:rgba(128,128,128,.12);border-radius:3px;padding:0 4px">local</span>` : '';
       return `<div class="topo-client" style="padding-left:${indent + 20}px">
         <span>${connIcon} ${typeIcon}</span>
         <span class="topo-client-name">${label}</span>
         <span class="topo-ip">${esc(c.ip)}</span>
-        ${room}${vendor}${signal}
+        ${room}${vendor}${localBadge}${signal}
       </div>`;
     }).join('');
   }
